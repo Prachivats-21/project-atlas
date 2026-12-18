@@ -2,48 +2,72 @@
 
 > Status: Initial design scaffold (no implementation yet).
 
-## Scope
+## Repository Layout
 
-Project Atlas is initialized with reusable agent skills under `.agents/skills/` and these baseline architecture notes and ADRs. Application code is intentionally deferred until requirements and runtime boundaries are finalized.
-
-## Target Components
-
-```mermaid
-flowchart LR
-    User["User (Discord / CLI)"] --> Bot["Discord Bot Interface"]
-    Bot --> Core["Python Backend / Orchestrator"]
-    Core --> Router["Model Router"]
-    Core --> Memory["Memory Layer"]
-    Core --> MCP["MCP Integrations"]
-    Router --> Magpie["Magpie (optional gateway)"]
-    Router --> Ollama["Ollama (local models)"]
-    Memory --> PG["PostgreSQL + pgvector"]
+```text
+project-atlas/
+├── intelligence/
+│   ├── orchestration/
+│   ├── agents/
+│   ├── memory/
+│   ├── models/
+│   ├── tools/
+│   └── verification/
+├── operating-system/
+│   ├── boot/
+│   ├── kernel/
+│   ├── memory/
+│   ├── processes/
+│   ├── filesystem/
+│   ├── drivers/
+│   └── networking/
+├── system-services/
+│   ├── permissions/
+│   ├── process-manager/
+│   ├── application-manager/
+│   └── system-events/
+├── experience/
+│   ├── voice/
+│   ├── desktop/
+│   └── interface/
+├── docs/
+├── .agents/
+│   └── skills/
+└── tests/
 ```
 
-| Component | Responsibility | Governing Skill |
+## Layer Overview
+
+```mermaid
+flowchart TB
+    Experience["experience/ (voice, desktop, interface)"] --> Intelligence["intelligence/ (orchestration, agents, memory, models, tools, verification)"]
+    Intelligence --> Services["system-services/ (permissions, process-manager, application-manager, system-events)"]
+    Services --> OS["operating-system/ (boot, kernel, memory, processes, filesystem, drivers, networking)"]
+```
+
+| Layer | Responsibility | Key Modules |
 |---|---|---|
-| Backend / Core | Service APIs, workers, validation, lifecycle | `python-backend` |
-| Discord Interface | Commands, events, permissions, ack deadlines | `discord-bot-engineer` |
-| Orchestration | Task decomposition, delegation, integration | `agent-orchestration` |
-| Model Router | Provider abstraction, capability registry, fallback, local-first routing | `model-router` |
-| Memory Layer | Episodic, semantic, and procedural memory; consolidation & contradiction handling | `memory-architect` |
-| Persistence | Relational schema, migrations, indexing, vector extension ops | `database-engineer` |
-| Tool Integrations | MCP clients/servers, schemas, bounded tool outputs | `mcp-engineer` |
-| Quality & Security | Testing strategy, independent reviews, threat modeling | `test-engineer`, `critical-reviewer`, `security-reviewer` |
-| Research & Docs | Evidence-backed analysis and verified technical documentation | `research-analyst`, `technical-writer` |
-| Repo & Architecture | Git/GitHub workflows, system boundaries, ADRs | `github-engineer`, `system-architect` |
+| `intelligence/` | Central reasoning, coordination, memory, model routing, tool integrations, and verification | `orchestration`, `agents`, `memory`, `models`, `tools`, `verification` |
+| `experience/` | User-facing interaction layers (voice-first, desktop shell, alternate interfaces) | `voice`, `desktop`, `interface` |
+| `system-services/` | Controlled autonomy, permissions, process/app lifecycle, and system event bus | `permissions`, `process-manager`, `application-manager`, `system-events` |
+| `operating-system/` | Low-level OS layer (long-term standalone AI-native Linux target) | `boot`, `kernel`, `memory`, `processes`, `filesystem`, `drivers`, `networking` |
+| `tests/` | Verification suites across layers | unit, integration, and contract tests |
+| `docs/` | Architecture notes and ADRs | `architecture.md`, `adr/` |
+| `.agents/skills/` | 14 reusable, project-agnostic agent skills | see [ADR 0001](adr/0001-agent-skills-taxonomy.md) |
 
 ## Cross-Cutting Constraints
 
-- **No assumed paid model access:** Local (e.g., Ollama) and configured free/gateway routes (e.g., Magpie) must be supported as first-class options.
-- **Explicit trust boundaries:** User input, Discord messages, MCP tool arguments/outputs, and retrieved memories are treated as untrusted data.
+- **No assumed paid model access:** Local (e.g., Ollama) and configured free/gateway routes (e.g., Magpie) are first-class options.
+- **Controlled autonomy:** Routine actions may run autonomously; sensitive or destructive actions pass through `system-services/permissions/` for explicit approval.
+- **Explicit trust boundaries:** User input, voice transcripts, tool arguments/outputs, system events, and retrieved memories are treated as untrusted data.
 - **Least privilege and secret hygiene:** No credentials in source code, prompts, logs, or committed config.
+- **Platform progression:** Initial runtime target on **macOS (Apple Silicon)** via `system-services/` abstractions; long-term standalone AI-native environment in `operating-system/`.
 - **Reusability:** Skills in `.agents/skills/` remain project-agnostic.
 
 ## Open Questions
 
-- Exact deployment target (local workstation vs. self-hosted server vs. cloud).
-- Embedding model selection and vector dimensions for `pgvector`.
-- Required Discord intents, slash commands, and authorization model.
-- Initial MCP servers/tools and confirmation policy for side-effecting calls.
-- Primary benchmark tasks for comparing local/free models in the router.
+- Exact runtime stack and IPC boundary between `experience/`, `intelligence/`, and `system-services/`.
+- Voice pipeline choices (STT, wake/activation, TTS, local vs. optional remote).
+- Permission policy tiers and approval UX in `system-services/permissions/`.
+- Embedding model selection and vector dimensions for `intelligence/memory/`.
+- Concrete scope for `operating-system/` (existing Linux base vs. custom components).
