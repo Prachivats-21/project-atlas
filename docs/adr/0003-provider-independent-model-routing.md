@@ -1,0 +1,24 @@
+# ADR 0003: Provider-Independent Model Routing
+
+- **Status:** Proposed
+- **Date:** 2026-12-19
+
+## Context
+
+Hard-coding a single hosted provider creates vendor lock-in and assumes paid API access. Project Atlas should run using local or free configured models while keeping optional gateway/hosted providers swappable.
+
+## Decision
+
+Design a provider-independent model routing layer with:
+
+- A minimal common request/response contract and explicit capability flags (tools, structured output, streaming, vision, embeddings).
+- A versioned capability registry tracking model IDs, verified limits, local/remote status, latency, and benchmark metadata.
+- First-class support for **Ollama** (local inference) and **Magpie** (optional configured gateway/routing layer).
+- Hard-constraint filtering (privacy, modality, tools, context) before cost/latency ranking.
+- Deterministic fallback limited to eligible transient failures without crossing data-trust boundaries silently.
+
+## Consequences
+
+- Project Atlas can operate with zero paid model access where capable local or free models exist.
+- Adds registry and benchmarking maintenance overhead.
+- Revisit once representative tasks, local hardware specs, and available providers are benchmarked.
