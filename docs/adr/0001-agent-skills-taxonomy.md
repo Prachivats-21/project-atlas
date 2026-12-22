@@ -33,3 +33,14 @@ Keep each skill reusable across projects rather than hard-coding Project Atlas i
 - Each role has an explicit scope, workflow, failure guidance, and reference list.
 - Storing the 14 skills in this repository keeps Project Atlas self-contained when cloned or shared.
 - Revisit if two skills consistently overlap or a new specialized boundary emerges.
+
+## Revision (2026-12-19): Active vs. Planned and Learning vs. Implementation Skills
+
+With Project Atlas split into **Atlas Intelligence** (active development) and **Atlas OS** (learning-first track), the taxonomy is extended without altering the 14 existing skills:
+
+- **Active skills (14):** All 14 skills listed above remain installed under `.agents/skills/<name>/SKILL.md` and support Atlas Intelligence and shared engineering workflows.
+- **Planned skills (not generated yet):** Future capabilities are tracked in [`.agents/skills/README.md`](../../.agents/skills/README.md) and split into:
+  - **Learning-oriented skills:** computer architecture, systems programming, OS fundamentals/kernel concepts, memory/process management, and filesystems/networking tutors.
+  - **Implementation-oriented skills:** System Interface contracts, macOS platform adapter, deferred OS kernel/systems engineering, and deferred voice pipeline engineering.
+
+Do not generate OS implementation skills until the prerequisite learning concepts are understood.

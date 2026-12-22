@@ -29,3 +29,13 @@ Contradictions must preserve competing claims and provenance rather than silentl
 - Improved recall precision and auditability compared with transcript dumps.
 - Requires explicit choices for embedding model, dimensions, retention policy, and evaluation dataset before implementation.
 - Revisit when concrete workload volume and latency targets are measured.
+
+## Revision (2026-12-23): Approach C Co-Design & Event Privacy Boundary
+
+Aligned with **Approach C** (co-designed AI-native operating environment; original status preserved as **Proposed**):
+
+- The layered memory system remains owned by **Atlas Intelligence** (`intelligence/memory/`), not inside the kernel or critical OS state.
+- **Event privacy boundary:** OS/system events from `system-services/system-events/` must pass explicit **opt-in domain allowlists**, deterministic **filtering/minimization/redaction**, and **rate limits** *before* entering `intelligence/memory/`. Raw system telemetry (e.g., keystrokes, screen dumps, unbounded process logs) is never persisted by default.
+- Separate **transient operational state** (current task/supervision status) from **durable user memory** (episodic, semantic, procedural).
+- Memory storage backends (e.g., PostgreSQL + pgvector) remain behind platform-neutral configuration so the same contracts work via the macOS adapter today and future Atlas OS storage services later.
+- Remains **Proposed** until embedding model, vector dimensions, retention policy, and evaluation criteria are approved.

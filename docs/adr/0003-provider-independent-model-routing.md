@@ -22,3 +22,11 @@ Design a provider-independent model routing layer with:
 - Project Atlas can operate with zero paid model access where capable local or free models exist.
 - Adds registry and benchmarking maintenance overhead.
 - Revisit once representative tasks, local hardware specs, and available providers are benchmarked.
+
+## Revision (2026-12-23): Approach C Resource Governance & Backpressure
+
+Aligned with **Approach C** (original status preserved as **Proposed**):
+
+- Model routing remains inside **Atlas Intelligence** (`intelligence/models/`) and stays free of direct host OS APIs so the same routing contracts operate on macOS today and future Atlas OS.
+- **Resource-governance integration:** `intelligence/models/` must consume upstream **resource-pressure signals** (`normal`, `constrained`, `critical`) emitted through the System Interface (memory, CPU, accelerator, thermal, power). Under pressure, routing sheds optional/background work, degrades to lighter permitted local/free models, or fails fast rather than starving interactive user applications.
+- Local inference emits optional **advisory resource hints**, while the OS / System Interface retains hard quotas and preemption authority.
